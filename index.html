@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Witch in the Woods: Potion &amp; Candy Recipe Finder</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c8c6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 200px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  ul.ingredients {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .reset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Little Witch in the Woods: Potion &amp; Candy Recipe Finder</h1>
+  <p class="sub">Standing at the Witch's Pot with an ingredient in hand. Filter to the recipe variant you can brew right now, with its fire stage and stirring direction, in a few seconds.</p>
+
+  <div class="panel">
+    <h2>Filters</h2>
+    <div class="controls">
+      <div>
+        <label for="type-filter">Type</label>
+        <select id="type-filter">
+          <option value="">Potions &amp; candies</option>
+        </select>
+      </div>
+      <div>
+        <label for="region-filter">Region</label>
+        <select id="region-filter">
+          <option value="">Any region</option>
+        </select>
+      </div>
+      <div>
+        <label for="ingredient-filter">Ingredient</label>
+        <select id="ingredient-filter">
+          <option value="">Any ingredient</option>
+        </select>
+      </div>
+      <div style="flex: 1 1 100%;">
+        <label for="search-input">Search by name</label>
+        <input type="text" id="search-input" placeholder="e.g. Sunlight">
+      </div>
+      <div style="flex: 0 0 auto; align-self: flex-end;">
+        <button type="button" class="reset-btn" id="reset-btn">Reset filters</button>
+      </div>
+    </div>
+    <table id="recipe-table">
+      <thead>
+        <tr>
+          <th data-key="name">Name<span class="arrow"></span></th>
+          <th data-key="type">Type<span class="arrow"></span></th>
+          <th data-key="region">Region<span class="arrow"></span></th>
+          <th>Ingredients</th>
+          <th>Processing &amp; Brewing</th>
+          <th>How to Unlock</th>
+        </tr>
+      </thead>
+      <tbody id="recipe-tbody"></tbody>
+    </table>
+    <div id="recipe-empty" class="empty" style="display:none;">No recipe variants match this filter combination.</div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com, "All 76 Potions and Candies in Little Witch in the Woods" (https://bloxodes.com/wiki/little-witch-in-the-woods/potions-and-candies). Fetched 2026-12-03; page itself says "Updated on November 1, 2026".</p>
+    <p>74 named potions/candies, 76 recipe variants parsed (some items, like Sunlight Potion, have a separate variant per region). Single source; verify in game.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function uniqueSorted(arr) {
+    return Array.from(new Set(arr)).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  var typeFilter = document.getElementById("type-filter");
+  var regionFilter = document.getElementById("region-filter");
+  var ingredientFilter = document.getElementById("ingredient-filter");
+  var searchInput = document.getElementById("search-input");
+  var resetBtn = document.getElementById("reset-btn");
+  var tbody = document.getElementById("recipe-tbody");
+  var emptyMsg = document.getElementById("recipe-empty");
+  var headers = document.querySelectorAll("#recipe-table th[data-key]");
+
+  var allTypes = uniqueSorted(RECIPES.map(function (r) { return r.type; }));
+  var allRegions = uniqueSorted(RECIPES.map(function (r) { return r.region; }));
+  var allIngredients = uniqueSorted(RECIPES.reduce(function (acc, r) { return acc.concat(r.ingredients); }, []));
+
+  function fillSelect(sel, values, labelFn) {
+    values.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = labelFn ? labelFn(v) : v;
+      sel.appendChild(opt);
+    });
+  }
+
+  fillSelect(typeFilter, allTypes, function (v) { return v === "potion" ? "Potions" : "Candies"; });
+  fillSelect(regionFilter, allRegions);
+  fillSelect(ingredientFilter, allIngredients);
+
+  function matchesType(r, val) {
+    if (!val) return true;
+    return r.type === val;
+  }
+
+  function matchesRegion(r, val) {
+    if (!val) return true;
+    return r.region === val;
+  }
+
+  function matchesIngredient(r, val) {
+    if (!val) return true;
+    return r.ingredients.indexOf(val) !== -1;
+  }
+
+  var sortKey = "name";
+  var sortDir = 1;
+
+  function currentRows() {
+    var q = searchInput.value.trim().toLowerCase();
+    var type = typeFilter.value;
+    var region = regionFilter.value;
+    var ingredient = ingredientFilter.value;
+
+    var rows = RECIPES.filter(function (r) {
+      return matchesType(r, type) &&
+        matchesRegion(r, region) &&
+        matchesIngredient(r, ingredient) &&
+        (q.length === 0 || r.name.toLowerCase().indexOf(q) !== -1);
+    });
+
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      if (typeof av === "string") {
+        var cmp = av.localeCompare(bv);
+        if (cmp === 0) return a.region.localeCompare(b.region);
+        return sortDir * cmp;
+      }
+      return sortDir * (av - bv);
+    });
+    return rows;
+  }
+
+  function appendCell(tr, content, cls) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    if (content instanceof Node) {
+      td.appendChild(content);
+    } else {
+      td.textContent = content;
+    }
+    tr.appendChild(td);
+  }
+
+  function ingredientsList(ingredients) {
+    if (ingredients.length === 0) {
+      var span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = "none listed";
+      return span;
+    }
+    var ul = document.createElement("ul");
+    ul.className = "ingredients";
+    ingredients.forEach(function (ing) {
+      var li = document.createElement("li");
+      li.textContent = ing;
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function textOrMuted(value) {
+    if (value === null || value === undefined) {
+      var span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = "not listed";
+      return span;
+    }
+    return value;
+  }
+
+  function render() {
+    var rows = currentRows();
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      emptyMsg.style.display = "block";
+      return;
+    }
+    emptyMsg.style.display = "none";
+
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      appendCell(tr, r.name);
+      appendCell(tr, r.type === "potion" ? "Potion" : "Candy");
+      appendCell(tr, r.region);
+      appendCell(tr, ingredientsList(r.ingredients));
+      appendCell(tr, r.processing);
+      appendCell(tr, textOrMuted(r.unlock));
+      tbody.appendChild(tr);
+    });
+  }
+
+  typeFilter.addEventListener("change", render);
+  regionFilter.addEventListener("change", render);
+  ingredientFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+  resetBtn.addEventListener("click", function () {
+    typeFilter.value = "";
+    regionFilter.value = "";
+    ingredientFilter.value = "";
+    searchInput.value = "";
+    render();
+  });
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = 1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
